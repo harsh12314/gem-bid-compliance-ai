@@ -23,7 +23,8 @@ Team: Code Blooded (CVR College of Engineering). Build window: 30 days.
 | D-002 | 2026-12-21 | Docker Postgres on host port 5433 | Avoid clashing with the native Postgres installed on laptops |
 | D-003 | 2026-12-21 | Compliance decisions are deterministic. AI only extracts and explains | Defensible, testable, no LLM verdicts |
 | D-004 | 2026-12-21 | Uncertain input or lookup failure -> `needs_review`, never `fail` | Avoid wrongful rejection |
-| D-005 | 2026-12-21 | Vertical ownership: each member builds one feature end to end | See OWNERSHIP.md |
+| D-005 | 2026-12-21 | Features are independent and built end to end by whoever claims them. No fixed roles | See OWNERSHIP.md |
+| D-009 | 2026-12-21 | Everyone works on `main`: commit, pull, resolve conflicts, test, then push. Pull requests are optional | Small team, independent features. See GIT_WORKFLOW.md |
 | D-006 | 2026-12-21 | 30-day scope. AWS documented, not deployed. RAG and LangGraph thin versions | Time |
 | D-007 | 2026-12-21 | UI follows a government-portal style without official emblems or logos | Legal restriction on emblem use, avoid implying official status |
 | D-008 | 2026-12-21 | Udyam and GST certificates have no invented expiry rule. Use registration-date vs bid-deadline | They do not normally carry expiry dates |
@@ -53,3 +54,4 @@ Team: Code Blooded (CVR College of Engineering). Build window: 30 days.
 ## Session log (newest first)
 Format: `YYYY-MM-DD | who | what changed | what is next`
 - 2026-12-21 | team | Docs created, repo skeleton | Phase 0 setup and walking skeleton
+- 2026-12-21 | team | Switched to claim-a-feature ownership and push-to-main workflow | Claim feature #1 in OWNERSHIP.md

@@ -49,11 +49,12 @@ These apply to humans and to the coding agent. If a rule is wrong, change it in 
 - Review every diff. Run the tests yourself. You must be able to explain every line.
 - Never paste secrets, real documents or credentials into the agent.
 - Do not trust package names, versions or commands the agent suggests until you have checked they exist.
+- Do not let the agent resolve merge conflicts unsupervised, force-push, or rewrite Git history. Read the merged result.
 - Record non-obvious design choices in `docs/MEMORY.md`.
 - Check the college's policy on AI-assisted code and disclose use where required.
 
 ## 8. Definition of done
-A task is done when: code merged by PR, tests pass, docs updated (API.md, DATABASE.md or DESIGN.md if affected), the feature can be demoed in two minutes, and an evaluation number exists where the feature has one.
+A task is done when: the code is pushed to `main` after a pull and merge (or merged by PR if you used one), tests pass, docs updated (API.md, DATABASE.md or DESIGN.md if affected), the feature can be demoed in two minutes, and an evaluation number exists where the feature has one.
 
 ## 9. Forbidden
 - Real government data or credentials. Claiming mock results are official verification.

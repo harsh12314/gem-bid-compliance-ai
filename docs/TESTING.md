@@ -38,4 +38,4 @@ python tests/evaluation/run_eval.py --dataset data/dataset --out docs/results/
 - Tests never call the internet. Fake the registry client and any LLM.
 
 ## Rules
-Bug fix = regression test. Flaky tests are fixed or deleted within a day. CI blocks merge on failure.
+Bug fix = regression test. Flaky tests are fixed or deleted within a day. CI runs on every push to `main`. If the build turns red, fix it before pushing anything else.
