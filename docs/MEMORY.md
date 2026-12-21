@@ -1,0 +1,55 @@
+# Project Memory
+
+Living context for the team and for the coding agent. **Read this first. Update it whenever a decision or status changes.**
+
+## Summary
+Bid Compliance Verification for GeM Procurement. Decision-support system: classify and extract
+bidder documents, cross-check, apply versioned tender rules deterministically, route uncertainty
+to human reviewers, explain every result. Synthetic data and mock registries only.
+Team: Code Blooded (CVR College of Engineering). Build window: 30 days.
+
+## Current status
+| Item | Value |
+|---|---|
+| Phase | 0 (setup) |
+| Day | 1 |
+| Last working demo | none yet |
+| Blockers | none |
+
+## Decision log
+| ID | Date | Decision | Reason |
+|---|---|---|---|
+| D-001 | 2026-12-21 | No MinIO. Uploads use a local folder behind a storage interface, S3 later | MinIO's community Docker image is no longer published |
+| D-002 | 2026-12-21 | Docker Postgres on host port 5433 | Avoid clashing with the native Postgres installed on laptops |
+| D-003 | 2026-12-21 | Compliance decisions are deterministic. AI only extracts and explains | Defensible, testable, no LLM verdicts |
+| D-004 | 2026-12-21 | Uncertain input or lookup failure -> `needs_review`, never `fail` | Avoid wrongful rejection |
+| D-005 | 2026-12-21 | Vertical ownership: each member builds one feature end to end | See OWNERSHIP.md |
+| D-006 | 2026-12-21 | 30-day scope. AWS documented, not deployed. RAG and LangGraph thin versions | Time |
+| D-007 | 2026-12-21 | UI follows a government-portal style without official emblems or logos | Legal restriction on emblem use, avoid implying official status |
+| D-008 | 2026-12-21 | Udyam and GST certificates have no invented expiry rule. Use registration-date vs bid-deadline | They do not normally carry expiry dates |
+
+## Glossary
+| Term | Meaning |
+|---|---|
+| GeM | Government e-Marketplace, India's public procurement portal |
+| Tender | Public request to buy, with eligibility rules |
+| Bid / bidder | A seller's offer / the seller |
+| PAN | Permanent Account Number (tax ID, format AAAAA9999A) |
+| GSTIN | 15-character GST identification number that embeds the PAN |
+| Udyam | MSME registration number (format UDYAM-XX-00-0000000) |
+| Compliance | Meeting a tender's eligibility conditions |
+| Needs review | Evidence too uncertain for an automatic decision |
+| Evidence trail | Link from a result to document, page, field, clause and rule |
+| Confidence | Reliability score (0 to 1) for an extracted field |
+| Mock registry | Our simulated GST/PAN/Udyam lookup service |
+
+## Known issues
+(none yet)
+
+## Open questions
+- Which public sample tenders do we index for clause retrieval?
+- Is an LLM used for explanation drafting, or template text only?
+
+## Session log (newest first)
+Format: `YYYY-MM-DD | who | what changed | what is next`
+- 2026-12-21 | team | Docs created, repo skeleton | Phase 0 setup and walking skeleton
