@@ -11,7 +11,7 @@ Rule: after every task the system still runs end to end. Freeze features on **da
 
 ## Phase 1: Foundation and walking skeleton (days 2-7)
 - [ ] Schema and login [#2]
-- [ ] Synthetic dataset v1 [#3]: 60 documents, three qualities, CSV of true values
+- [x] Synthetic dataset v1 [#3]: 60 documents, three qualities, CSV of true values
 - [ ] App shell and UI kit [#4], following DESIGN.md
 - [ ] CI that runs lint and tests on every push to `main`
 - [ ] **Walking skeleton:** upload -> stub extraction -> one rule -> verdict page
