@@ -1,0 +1,80 @@
+:root {
+  /* Brand and accents (sampled from the reference page) */
+  --color-bar-1: #2AB898;   /* top gradient stops, left to right */
+  --color-bar-2: #2997C4;
+  --color-bar-3: #647EBE;
+  --color-bar-4: #B35DA0;
+  --color-bar-5: #D1606F;
+  --color-bar-6: #EB6F28;
+  --color-accent: #D97F59;        /* decorative accent, focus ring, large UI only */
+  --color-action: #B5532D;        /* primary button background (white text, ~4.9:1) */
+  --color-action-hover: #9A4624;
+  --color-on-action: #FFFFFF;
+  --color-icon-orange: #E96C2E;   /* floating action icons */
+  --color-stat-blue: #456EDE;     /* big numbers on white (~4.6:1) */
+  --color-link: #2966A3;          /* links, back-to-top (~6:1 on white) */
+
+  /* Neutrals */
+  --color-text: #212121;
+  --color-text-muted: #595959;    /* darkened slightly for AA readability */
+  --color-border: #D8D8D8;
+  --color-bg: #FFFFFF;
+  --color-bg-subtle: #F7F7F7;
+  --color-bg-tint: #FFF4EE;       /* warm highlight */
+  --color-banner-bg: #EEF3FA;
+  --color-banner-fg: #1F456E;
+  --color-topbar-fg: #FFFFFF;
+  --color-topbar-overlay: rgba(255, 255, 255, 0.16);
+  --color-topbar-overlay-hover: rgba(255, 255, 255, 0.28);
+
+  /* Status (text on tinted chip backgrounds) */
+  --status-pass-fg: #1B7F4B;   --status-pass-bg: #E6F4EC;
+  --status-fail-fg: #B3261E;   --status-fail-bg: #FDECEA;
+  --status-review-fg: #8A5A00; --status-review-bg: #FFF4D6;
+  --status-skip-fg: #5F5F5F;   --status-skip-bg: #EFEFEF;
+
+  /* Type */
+  --font-sans: "Noto Sans", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --fs-xs: 12px; --fs-sm: 14px; --fs-md: 16px; --fs-lg: 20px; --fs-xl: 28px; --fs-stat: 36px;
+
+  /* Shape and space (4px base) */
+  --radius-sm: 6px; --radius-md: 10px; --radius-pill: 999px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px;
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.10);
+  --focus-ring: 3px solid var(--color-accent);
+  --topbar-gradient: linear-gradient(
+    90deg,
+    var(--color-bar-1),
+    var(--color-bar-2),
+    var(--color-bar-3),
+    var(--color-bar-4),
+    var(--color-bar-5),
+    var(--color-bar-6)
+  );
+}
+
+/* Dark mode overrides — toggled via data-theme="dark" on <html> */
+:root[data-theme="dark"] {
+  --color-action: #D46B43;
+  --color-action-hover: #E07D56;
+  --color-on-action: #FFFFFF;
+  --color-stat-blue: #7FA3FF;
+  --color-link: #7FB4E8;
+
+  --color-text: #F0F0F0;
+  --color-text-muted: #B8B8B8;
+  --color-border: #3A3F47;
+  --color-bg: #1B1F24;
+  --color-bg-subtle: #121519;
+  --color-bg-tint: #2B221D;
+  --color-banner-bg: #1E2A38;
+  --color-banner-fg: #C9DDF2;
+
+  --status-pass-fg: #7CE0A8;   --status-pass-bg: #173326;
+  --status-fail-fg: #FF9C96;   --status-fail-bg: #3D1C1A;
+  --status-review-fg: #FFD67A; --status-review-bg: #3B2E12;
+  --status-skip-fg: #CFCFCF;   --status-skip-bg: #2D3138;
+
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.45);
+}

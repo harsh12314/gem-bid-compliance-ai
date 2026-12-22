@@ -141,4 +141,5 @@ Breakpoints 640, 1024, 1280px. Stats strip becomes 2x2 below 1024px. Tables scro
 ## 10. Implementation notes
 - React + Vite + TypeScript. Styling with CSS variables above plus CSS Modules or plain CSS. No heavy component library.
 - Shared kit lives in `frontend/src/components/ui/`. Features import from it and do not restyle components themselves.
+- Dark mode is supported via `:root[data-theme="dark"]` token overrides in `frontend/src/styles/tokens.css`, toggled from the top bar (`ThemeToggle`) and persisted in `localStorage` (`bidcheck-theme`).
 - Check every new colour pair with a contrast checker before use.
