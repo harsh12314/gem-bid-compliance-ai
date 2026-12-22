@@ -28,6 +28,14 @@ docker compose exec redis redis-cli ping
 ```
 Postgres runs on **localhost:5433** (not 5432), Redis on **6379**.
 
+### Python environment (Windows PowerShell)
+Use **Python 3.12** in `.venv` (do not use system Python 3.15):
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+Run Python and pip commands through `.\.venv\Scripts\python.exe`.
+
 ## Repo layout
 ```
 backend/     FastAPI app (api, core, models, schemas, services)

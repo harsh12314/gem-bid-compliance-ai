@@ -21,5 +21,7 @@ Use the State Emblem of India, or MyGov or GeM logos.
 Run destructive commands (delete, drop, force push) without asking.
 Resolve merge conflicts without showing the user the result, or drop the other person's code.
 Environment
-Python 3.11, FastAPI, SQLAlchemy 2, Alembic, PostgreSQL on localhost:5433, Redis on 6379,
+Python 3.12 in `.venv` (`.\.venv\Scripts\python.exe`; do not use system Python 3.15).
+Before adding any package, verify it supports Python 3.12 on Windows and pin it in `requirements.txt`.
+FastAPI, SQLAlchemy 2, Alembic, PostgreSQL on localhost:5433, Redis on 6379,
 Celery, React + Vite + TypeScript. Windows with PowerShell and Docker Desktop (WSL 2).

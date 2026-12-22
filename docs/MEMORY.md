@@ -28,6 +28,7 @@ Team: Code Blooded (CVR College of Engineering). Build window: 30 days.
 | D-006 | 2026-12-21 | 30-day scope. AWS documented, not deployed. RAG and LangGraph thin versions | Time |
 | D-007 | 2026-12-21 | UI follows a government-portal style without official emblems or logos | Legal restriction on emblem use, avoid implying official status |
 | D-008 | 2026-12-21 | Udyam and GST certificates have no invented expiry rule. Use registration-date vs bid-deadline | They do not normally carry expiry dates |
+| D-010 | 2026-12-22 | Use Python 3.12 in `.venv` (`.\.venv\Scripts\python.exe`), not system Python 3.15. Pin verified packages in `requirements.txt` | PaddlePaddle/PaddleOCR compatibility on Windows |
 
 ## Glossary
 | Term | Meaning |
@@ -53,5 +54,6 @@ Team: Code Blooded (CVR College of Engineering). Build window: 30 days.
 
 ## Session log (newest first)
 Format: `YYYY-MM-DD | who | what changed | what is next`
+- 2026-12-22 | team | Verified Python 3.12.10 in `.venv`, `paddlepaddle==3.3.1`, and `paddleocr==3.8.0`; recorded `requirements.txt` and updated docs | Claim feature #1 in OWNERSHIP.md
 - 2026-12-21 | team | Docs created, repo skeleton | Phase 0 setup and walking skeleton
 - 2026-12-21 | team | Switched to claim-a-feature ownership and push-to-main workflow | Claim feature #1 in OWNERSHIP.md

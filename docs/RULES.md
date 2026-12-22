@@ -10,7 +10,7 @@ These apply to humans and to the coding agent. If a rule is wrong, change it in 
 5. **Synthetic data only.** No real PAN, GST, Udyam or personal data anywhere.
 
 ## 2. Python (backend, worker, mock_gov)
-- Python 3.11, type hints on public functions, `ruff` for lint and format.
+- Python 3.12 in `.venv` (`.\.venv\Scripts\python.exe` on Windows PowerShell; do not use system Python 3.15). Type hints on public functions, `ruff` for lint and format.
 - Pydantic models for every request and response. No raw dicts across layers.
 - Routers are thin. Logic lives in `services/` and `rules/`.
 - Config only through `core/config.py` reading environment variables.
@@ -18,7 +18,7 @@ These apply to humans and to the coding agent. If a rule is wrong, change it in 
 - Celery tasks must be idempotent. Re-running a task must not duplicate rows.
 - External calls (registry, OCR, LLM) have timeouts and retries with backoff.
 - No `print`. Use the logger. Never log document contents or personal data.
-- Pin versions in `requirements.txt` and verify a package exists and is maintained before adding it.
+- Pin versions in `requirements.txt` and verify a package exists, is maintained, and supports Python 3.12 on Windows before adding it.
 
 ## 3. Rule engine
 - One evaluator function per rule type, registered in `rules/registry.py`.

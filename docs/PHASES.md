@@ -4,7 +4,7 @@ Features are claimed in `docs/OWNERSHIP.md`. The numbers in brackets are the fea
 Rule: after every task the system still runs end to end. Freeze features on **day 26**.
 
 ## Phase 0: Setup (day 1)
-- [ ] Everyone: Git, Python 3.11, Node LTS, Docker Desktop, VS Code and Antigravity installed, repo cloned, `docker compose up` works
+- [ ] Everyone: Git, Python 3.12 (`.venv`), Node LTS, Docker Desktop, VS Code and Antigravity installed, repo cloned, `docker compose up` works
 - [ ] Foundation [#1]: compose stack, FastAPI skeleton, `/health` connected to Postgres on port 5433
 - [ ] OCR smoke test: PaddleOCR installed and one scan read (time-box half a day, else Tesseract)
 - [ ] Everyone: Git configured, first pull and push tested (see GIT_WORKFLOW.md)
