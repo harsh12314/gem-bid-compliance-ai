@@ -54,6 +54,7 @@ Team: Code Blooded (CVR College of Engineering). Build window: 30 days.
 
 ## Session log (newest first)
 Format: `YYYY-MM-DD | who | what changed | what is next`
+- 2026-12-22 | Harsh | Built Feature #2 (Schema and login): SQLAlchemy models for all 11 tables, Alembic migration `0001_initial_schema` with append-only `bidcheck_app` role on `audit_log`, JWT login/me + RBAC guard, idempotent seed script, 14 tests passing | Next: Feature #3 (Synthetic dataset), #4 (App shell & UI kit), #5 (Tenders and bids), #6 (Document upload), #9 (Mock registry), or #12 (Audit log)
 - 2026-12-22 | Harsh | Verified Feature #1 live: Docker Postgres:5433 and Redis:6379 healthy, `GET /api/v1/health` returned `200 {'status': 'ok', 'db': 'ok', 'redis': 'ok'}`. Marked #1 Done | Next: claim Feature #2 (Schema and login), #3 (Synthetic dataset), #4 (App shell & UI kit), or #9 (Mock registry)
 - 2026-12-22 | Harsh | Built Feature #1 backend skeleton (`/api/v1/health`, config, logging, errors, DB/Redis helpers), pinned deps, 5 unit tests passing, ruff clean | Start Docker Desktop and verify live `/api/v1/health` against Postgres:5433 and Redis:6379
 - 2026-12-22 | team | Verified Python 3.12.10 in `.venv`, `paddlepaddle==3.3.1`, and `paddleocr==3.8.0`; recorded `requirements.txt` and updated docs | Claim feature #1 in OWNERSHIP.md

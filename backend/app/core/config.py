@@ -21,6 +21,10 @@ class Settings(BaseSettings):
     mock_gov_url: str = "http://localhost:8001"
     mock_gov_timeout_seconds: float = 3.0
 
+    seed_admin_password: str = "change_me"
+    seed_officer_password: str = "change_me"
+    seed_reviewer_password: str = "change_me"
+
     cors_origins: list[str] = ["http://localhost:5173"]
 
 

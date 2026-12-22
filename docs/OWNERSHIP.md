@@ -16,7 +16,7 @@ Status values: `Open`, `In progress`, `Done`. The A, B, C tags match the feature
 | # | Feature | Area | Includes | Needs first | Claimed by | Status |
 |---|---|---|---|---|---|---|
 | 1 | Foundation | Shared | Compose stack, FastAPI skeleton, DB connection, `/health` | none | Harsh (2026-12-22) | Done, 2026-12-22 |
-| 2 | Schema and login | B | Alembic migrations, JWT login, roles, seed users | 1 | | Open |
+| 2 | Schema and login | B | Alembic migrations, JWT login, roles, seed users | 1 | Harsh (2026-12-22) | Done, 2026-12-22 |
 | 3 | Synthetic dataset | A | Document generator, `labels.csv`, quality variants | none | | Open |
 | 4 | App shell and UI kit | C | React shell, `tokens.css`, shared components, login page | 1 | | Open |
 | 5 | Tenders and bids | B | Tender and bid API, versioned rules, pages | 2, 4 | | Open |
