@@ -1,4 +1,8 @@
 export type UserRole = "officer" | "reviewer" | "admin";
+export type DocType = "pan_card" | "gst_certificate" | "msme_udyam" | "other";
+export type RuleType = "presence" | "format" | "cross_field" | "cross_document" | "date" | "lookup";
+export type RuleSeverity = "mandatory" | "optional";
+export type BidStatus = "draft" | "processing" | "pending_review" | "compliant" | "non_compliant";
 
 export interface ApiErrorBody {
   error: {
@@ -45,9 +49,85 @@ export interface UserResponse {
   created_at: string;
 }
 
+export interface RuleSpec {
+  id: string;
+  type: RuleType;
+  doc_type: DocType;
+  field: string;
+  params: Record<string, unknown>;
+  severity: RuleSeverity;
+  clause_ref: string;
+}
+
+export interface TenderSummary {
+  id: string;
+  title: string;
+  deadline: string;
+  required_documents: string[];
+  current_rule_version: number;
+  created_at: string;
+}
+
+export interface TenderDetail extends TenderSummary {
+  rules: RuleSpec[];
+}
+
+export interface TenderClause {
+  id: string;
+  tender_id: string;
+  clause_ref: string;
+  text: string;
+}
+
+export interface TenderCreateInput {
+  title: string;
+  deadline: string;
+  required_documents: DocType[];
+  rules: RuleSpec[];
+}
+
+export interface BidSummary {
+  id: string;
+  tender_id: string;
+  bidder_name: string;
+  status: BidStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface BidDocumentSummary {
+  id: string;
+  doc_type: string | null;
+  doc_type_confidence: number | null;
+  original_name: string;
+  status: string;
+  created_at: string;
+}
+
+export interface BidCheckSummary {
+  id: string;
+  rule_id: string;
+  rule_version: number;
+  severity: string;
+  result: "pass" | "fail" | "needs_review" | "skipped";
+  resolved_result: "pass" | "fail" | null;
+  reason: string;
+}
+
+export interface BidDetail extends BidSummary {
+  documents: BidDocumentSummary[];
+  latest_run_id: string | null;
+  latest_run_status: string | null;
+  checks: BidCheckSummary[];
+}
+
 const API_BASE = "/api/v1";
 
-async function request<T>(path: string, options: RequestInit = {}, token?: string | null): Promise<T> {
+async function request<T>(
+  path: string,
+  options: RequestInit = {},
+  token?: string | null,
+): Promise<T> {
   const headers = new Headers(options.headers);
   if (options.body && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
@@ -84,5 +164,34 @@ export const apiClient = {
   },
   getMe(token: string): Promise<UserResponse> {
     return request<UserResponse>("/auth/me", {}, token);
+  },
+  listTenders(token: string): Promise<TenderSummary[]> {
+    return request<TenderSummary[]>("/tenders", {}, token);
+  },
+  createTender(token: string, payload: TenderCreateInput): Promise<TenderDetail> {
+    return request<TenderDetail>(
+      "/tenders",
+      { method: "POST", body: JSON.stringify(payload) },
+      token,
+    );
+  },
+  getTender(token: string, tenderId: string): Promise<TenderDetail> {
+    return request<TenderDetail>(`/tenders/${tenderId}`, {}, token);
+  },
+  getTenderClauses(token: string, tenderId: string): Promise<TenderClause[]> {
+    return request<TenderClause[]>(`/tenders/${tenderId}/clauses`, {}, token);
+  },
+  listTenderBids(token: string, tenderId: string): Promise<BidSummary[]> {
+    return request<BidSummary[]>(`/tenders/${tenderId}/bids`, {}, token);
+  },
+  createBid(token: string, tenderId: string, bidderName: string): Promise<BidSummary> {
+    return request<BidSummary>(
+      `/tenders/${tenderId}/bids`,
+      { method: "POST", body: JSON.stringify({ bidder_name: bidderName }) },
+      token,
+    );
+  },
+  getBid(token: string, bidId: string): Promise<BidDetail> {
+    return request<BidDetail>(`/bids/${bidId}`, {}, token);
   },
 };

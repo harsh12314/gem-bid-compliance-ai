@@ -1,7 +1,9 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
+import { BidDetailPage } from "./pages/bids/BidDetailPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { LoginPage } from "./pages/LoginPage";
+import { TenderDetailPage } from "./pages/tenders/TenderDetailPage";
 
 function ProtectedRoute({ children }: { children: JSX.Element }) {
   const { user, loading } = useAuth();
@@ -28,6 +30,22 @@ export function App() {
         element={
           <ProtectedRoute>
             <DashboardPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/tenders/:id"
+        element={
+          <ProtectedRoute>
+            <TenderDetailPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/bids/:id"
+        element={
+          <ProtectedRoute>
+            <BidDetailPage />
           </ProtectedRoute>
         }
       />

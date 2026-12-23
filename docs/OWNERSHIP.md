@@ -19,7 +19,7 @@ Status values: `Open`, `In progress`, `Done`. The A, B, C tags match the feature
 | 2 | Schema and login | B | Alembic migrations, JWT login, roles, seed users | 1 | Harsh (2026-12-22) | Done, 2026-12-22 |
 | 3 | Synthetic dataset | A | Document generator, `labels.csv`, quality variants | none | Harsh (2026-12-22) | Done, 2026-12-22 |
 | 4 | App shell and UI kit | C | React shell, `tokens.css`, shared components, login page | 1 | Harsh (2026-12-22) | Done, 2026-12-22 |
-| 5 | Tenders and bids | B | Tender and bid API, versioned rules, pages | 2, 4 | | Open |
+| 5 | Tenders and bids | B | Tender and bid API, versioned rules, pages | 2, 4 | Harsh (2026-12-23) | Done, 2026-12-23 |
 | 6 | Document upload | A | Upload API, storage service, hash duplicate check, document list | 2, 4 | | Open |
 | 7 | OCR and extraction | A | OCR, classifier, field extraction, confidence, fields viewer | 3, 6 | | Open |
 | 8 | Background jobs | A | Celery tasks, retries, idempotency | 6 | | Open |

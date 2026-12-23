@@ -18,7 +18,7 @@ Rule: after every task the system still runs end to end. Freeze features on **da
 - [ ] Contracts in `docs/contracts/` checked against the sample files
 
 ## Phase 2: Core pipeline (days 8-14)
-- [ ] Tenders and bids [#5]
+- [x] Tenders and bids [#5]
 - [ ] Document upload [#6]
 - [ ] OCR and extraction [#7]
 - [ ] Background jobs [#8]
