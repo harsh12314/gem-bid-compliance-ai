@@ -69,6 +69,18 @@ One logical change per commit.
 | `docs/MEMORY.md` session log, `docs/OWNERSHIP.md` table | Keep both changes |
 | `docker-compose.yml`, `docs/contracts/*`, CI | Message the team before changing. Resolve together |
 
+**Before you start a feature or push, run the sync check:**
+```powershell
+.\scripts\sync_check.ps1
+```
+Exit codes: `0` = up to date, `1` = incoming commits with no overlapping files (safe to pull), `2` = overlapping files found (compare both versions first).
+
+**If two people built the same feature:**
+1. Do **not** blindly accept one side or force-push.
+2. Compare both versions side-by-side (API contracts, tests, error handling, edge cases, lint).
+3. Merge the strongest parts from both sides while preserving useful teammate work.
+4. Run `pytest`, `ruff`, and frontend `lint`/`test`/`build`, **read the merged diff**, and confirm with the team before pushing.
+
 **If it goes wrong:** `git merge --abort` returns you to the state before the pull.
 **If you must pull with uncommitted changes:** `git stash`, `git pull`, `git stash pop`.
 

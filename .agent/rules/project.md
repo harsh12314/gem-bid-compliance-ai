@@ -2,6 +2,8 @@ Agent rules: Bid Compliance Verification
 Read before every task: `docs/MEMORY.md`, `docs/RULES.md`, and the doc for the area you touch
 (`API.md`, `DATABASE.md`, `DESIGN.md`, `ARCHITECTURE.md`). The docs are the source of truth.
 Always
+Check GitHub first before planning or building any feature: run `.\scripts\sync_check.ps1` (or `git fetch origin` + `git log HEAD..origin/main --oneline`), and read `docs/OWNERSHIP.md` and existing files to verify the feature is not already claimed or built. If new commits exist on `origin/main`, tell the user before pulling and installing updated dependencies.
+When two people change the same feature or overlapping files, compare both versions side-by-side (contracts, tests, error handling, edge cases, lint), recommend how to merge without dropping useful teammate code, apply the merge only after approval, run all tests, and show the user the diff before pushing.
 Make a short plan first and wait for approval before writing code.
 Work in small steps: one endpoint, one migration or one screen at a time.
 Edit only the files of the feature you were asked to work on. Ask before touching shared files

@@ -43,6 +43,7 @@ These apply to humans and to the coding agent. If a rule is wrong, change it in 
 - See TESTING.md for commands and required failure tests.
 
 ## 7. Working with the coding agent (Antigravity)
+- Before planning or building any feature, the agent must check GitHub first (`git fetch origin`, `git log HEAD..origin/main --oneline`, and `docs/OWNERSHIP.md`) to confirm it is not already claimed or built. If new commits exist, tell the user before pulling and installing updated dependencies.
 - Give the agent a written brief (screens, endpoints, tables, tests, done criteria) and ask for a **plan first**.
 - Keep tasks small: one endpoint, one migration, one screen.
 - The agent may edit only the files of the feature it was asked to change. Shared files need team approval.
