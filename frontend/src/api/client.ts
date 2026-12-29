@@ -121,6 +121,36 @@ export interface BidDetail extends BidSummary {
   checks: BidCheckSummary[];
 }
 
+export type DocumentStatus = "uploaded" | "extracting" | "extracted" | "failed";
+
+export interface DocumentSummary {
+  id: string;
+  bid_id: string;
+  doc_type: DocType | null;
+  doc_type_confidence: number | null;
+  original_name: string;
+  sha256: string;
+  status: DocumentStatus;
+  created_at: string;
+}
+
+export interface ExtractionField {
+  value: string | null;
+  confidence: number;
+  format_valid?: boolean;
+  page: number;
+  bbox?: [number, number, number, number];
+}
+
+export interface ExtractionResponse {
+  document_id: string;
+  doc_type: DocType;
+  doc_type_confidence: number;
+  method: string;
+  model_version: string;
+  fields: Record<string, ExtractionField>;
+}
+
 const API_BASE = "/api/v1";
 
 async function request<T>(
@@ -129,7 +159,8 @@ async function request<T>(
   token?: string | null,
 ): Promise<T> {
   const headers = new Headers(options.headers);
-  if (options.body && !headers.has("Content-Type")) {
+  const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
+  if (options.body && !isFormData && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
   if (token) {
@@ -193,5 +224,47 @@ export const apiClient = {
   },
   getBid(token: string, bidId: string): Promise<BidDetail> {
     return request<BidDetail>(`/bids/${bidId}`, {}, token);
+  },
+  listBidDocuments(token: string, bidId: string): Promise<DocumentSummary[]> {
+    return request<DocumentSummary[]>(`/bids/${bidId}/documents`, {}, token);
+  },
+  uploadDocument(
+    token: string,
+    bidId: string,
+    file: File,
+    docType?: DocType | "",
+  ): Promise<DocumentSummary> {
+    const form = new FormData();
+    form.append("file", file);
+    if (docType) {
+      form.append("doc_type", docType);
+    }
+    return request<DocumentSummary>(
+      `/bids/${bidId}/documents`,
+      { method: "POST", body: form },
+      token,
+    );
+  },
+  getDocument(token: string, documentId: string): Promise<DocumentSummary> {
+    return request<DocumentSummary>(`/documents/${documentId}`, {}, token);
+  },
+  getDocumentExtraction(token: string, documentId: string): Promise<ExtractionResponse> {
+    return request<ExtractionResponse>(`/documents/${documentId}/extraction`, {}, token);
+  },
+  async fetchDocumentFile(token: string, documentId: string): Promise<Blob> {
+    const res = await fetch(`${API_BASE}/documents/${documentId}/file`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) {
+      const text = await res.text();
+      const errBody = text ? (JSON.parse(text) as Partial<ApiErrorBody>) : null;
+      throw new ApiError(
+        res.status,
+        errBody?.error?.code ?? "internal_error",
+        errBody?.error?.message ?? "Unable to load document file",
+        errBody?.error?.details ?? {},
+      );
+    }
+    return res.blob();
   },
 };

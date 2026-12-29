@@ -19,7 +19,7 @@ Rule: after every task the system still runs end to end. Freeze features on **da
 
 ## Phase 2: Core pipeline (days 8-14)
 - [x] Tenders and bids [#5]
-- [ ] Document upload [#6]
+- [x] Document upload [#6]
 - [ ] OCR and extraction [#7]
 - [ ] Background jobs [#8]
 - [ ] Mock registry [#9]

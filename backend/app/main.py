@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.auth import router as auth_router
 from app.api.bids import router as bids_router
+from app.api.documents import router as documents_router
 from app.api.health import router as health_router
 from app.api.tenders import router as tenders_router
 from app.core.config import get_settings
@@ -30,6 +31,7 @@ def create_app() -> FastAPI:
     # Feature routers (keep additions sorted to minimize merge conflicts)
     app.include_router(auth_router, prefix="/api/v1")
     app.include_router(bids_router, prefix="/api/v1")
+    app.include_router(documents_router, prefix="/api/v1")
     app.include_router(health_router, prefix="/api/v1")
     app.include_router(tenders_router, prefix="/api/v1")
 
