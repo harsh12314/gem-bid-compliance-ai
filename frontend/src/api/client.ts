@@ -251,6 +251,13 @@ export const apiClient = {
   getDocumentExtraction(token: string, documentId: string): Promise<ExtractionResponse> {
     return request<ExtractionResponse>(`/documents/${documentId}/extraction`, {}, token);
   },
+  extractDocument(token: string, documentId: string): Promise<ExtractionResponse> {
+    return request<ExtractionResponse>(
+      `/documents/${documentId}/extract`,
+      { method: "POST" },
+      token,
+    );
+  },
   async fetchDocumentFile(token: string, documentId: string): Promise<Blob> {
     const res = await fetch(`${API_BASE}/documents/${documentId}/file`, {
       headers: { Authorization: `Bearer ${token}` },

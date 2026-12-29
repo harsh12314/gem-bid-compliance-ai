@@ -21,7 +21,7 @@ Status values: `Open`, `In progress`, `Done`. The A, B, C tags match the feature
 | 4 | App shell and UI kit | C | React shell, `tokens.css`, shared components, login page | 1 | Harsh (2026-12-22) | Done, 2026-12-22 |
 | 5 | Tenders and bids | B | Tender and bid API, versioned rules, pages | 2, 4 | Harsh (2026-12-23) | Done, 2026-12-23 |
 | 6 | Document upload | A | Upload API, storage service, hash duplicate check, document list | 2, 4 | Sujith (2026-12-29) | Done, 2026-12-29 |
-| 7 | OCR and extraction | A | OCR, classifier, field extraction, confidence, fields viewer | 3, 6 | | Open |
+| 7 | OCR and extraction | A | OCR, classifier, field extraction, confidence, fields viewer | 3, 6 | Harsh (2026-12-29) | Done, 2026-12-29 |
 | 8 | Background jobs | A | Celery tasks, retries, idempotency | 6 | | Open |
 | 9 | Mock registry | B | GST, PAN, Udyam lookups with failure modes | 1 | | Open |
 | 10 | Rule engine and results | B | About 8-10 rules, verdict logic, bid result page | 5, 7, 9 | | Open |

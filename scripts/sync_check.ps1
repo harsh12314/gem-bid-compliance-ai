@@ -58,7 +58,7 @@ $overlaps = @($remoteFiles | Where-Object { $localFiles -contains $_ } | Sort-Ob
 
 if ($overlaps.Count -gt 0) {
     Write-Host ""
-    Write-Host "OVERLAPPING FILES ($($overlaps.Count)) — compare both versions before merging or pushing:" -ForegroundColor Red
+    Write-Host "OVERLAPPING FILES ($($overlaps.Count)) - compare both versions before merging or pushing:" -ForegroundColor Red
     $overlaps | ForEach-Object { Write-Host "  $_" }
     Write-Host ""
     Write-Host "Next step: inspect diffs (git diff HEAD..origin/main -- <file>), preserve useful work from both sides, run tests, and review before pushing."

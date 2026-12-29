@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
 import { BidDetailPage } from "./pages/bids/BidDetailPage";
 import { DashboardPage } from "./pages/DashboardPage";
+import { DocumentViewerPage } from "./pages/documents/DocumentViewerPage";
 import { LoginPage } from "./pages/LoginPage";
 import { TenderDetailPage } from "./pages/tenders/TenderDetailPage";
 
@@ -46,6 +47,14 @@ export function App() {
         element={
           <ProtectedRoute>
             <BidDetailPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/documents/:id"
+        element={
+          <ProtectedRoute>
+            <DocumentViewerPage />
           </ProtectedRoute>
         }
       />

@@ -254,6 +254,9 @@ export function BidDetailPage() {
                           </td>
                           <td>
                             <div className="doc-actions">
+                              <Link className="btn btn-secondary btn-sm" to={`/documents/${d.id}`}>
+                                View fields
+                              </Link>
                               <Button
                                 variant="secondary"
                                 size="sm"

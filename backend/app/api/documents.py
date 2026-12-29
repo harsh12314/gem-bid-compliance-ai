@@ -64,6 +64,20 @@ def get_document(
     return DocumentSummary.model_validate(doc)
 
 
+@router.post(
+    "/documents/{document_id}/extract",
+    response_model=ExtractionResponse,
+)
+def extract_document_endpoint(
+    document_id: UUID,
+    db: Session = Depends(get_db),  # noqa: B008
+    actor: User = Depends(require_roles("officer")),  # noqa: B008
+    storage: StorageBackend = Depends(get_storage),  # noqa: B008
+) -> ExtractionResponse:
+    """Run OCR and field extraction on an uploaded document (officer or admin)."""
+    return document_service.run_document_extraction(db, document_id, actor=actor, storage=storage)
+
+
 @router.get(
     "/documents/{document_id}/extraction",
     response_model=ExtractionResponse,

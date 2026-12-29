@@ -62,6 +62,7 @@ Rule object:
 | POST | `/bids/{id}/documents` | officer | `multipart/form-data`: `file`, optional `doc_type`. PDF, PNG, JPG, max 10 MB. `409` on duplicate hash |
 | GET | `/bids/{id}/documents` | any | List with status and detected type |
 | GET | `/documents/{id}` | any | Metadata |
+| POST | `/documents/{id}/extract` | officer | Runs OCR, classification, and field extraction synchronously. Returns `extraction.schema.json` |
 | GET | `/documents/{id}/extraction` | any | Matches `docs/contracts/extraction.schema.json` |
 | GET | `/documents/{id}/file` | officer, reviewer, admin | Authenticated file stream, never a public URL |
 

@@ -29,6 +29,7 @@ Team: Code Blooded (CVR College of Engineering). Build window: 30 days.
 | D-007 | 2026-12-21 | UI follows a government-portal style without official emblems or logos | Legal restriction on emblem use, avoid implying official status |
 | D-008 | 2026-12-21 | Udyam and GST certificates have no invented expiry rule. Use registration-date vs bid-deadline | They do not normally carry expiry dates |
 | D-010 | 2026-12-22 | Use Python 3.12 in `.venv` (`.\.venv\Scripts\python.exe`), not system Python 3.15. Pin verified packages in `requirements.txt` | PaddlePaddle/PaddleOCR compatibility on Windows |
+| D-011 | 2026-12-29 | Disable MKLDNN (`enable_mkldnn=False`, `FLAGS_use_mkldnn=0`), use `ocr_version="PP-OCRv4"` with doc orientation/unwarping/textline orientation disabled in `worker/extraction/ocr.py` | Avoids PaddlePaddle 3.3.1 oneDNN/PIR error on Windows CPU and cuts OCR time from ~38s to ~11s per image |
 
 ## Glossary
 | Term | Meaning |
@@ -54,6 +55,7 @@ Team: Code Blooded (CVR College of Engineering). Build window: 30 days.
 
 ## Session log (newest first)
 Format: `YYYY-MM-DD | who | what changed | what is next`
+- 2026-12-29 | Harsh | Built Feature #7 (OCR and extraction): `worker/extraction/` (CPU PaddleOCR with `enable_mkldnn=False`, classifier, confidence scorer, template extractor, pipeline), `POST /documents/{id}/extract`, `DocumentViewerPage` with bbox overlay & confidence bars, fixed `sync_check.ps1` PowerShell 5.1 encoding; real OCR smoke test on `BID-001_pan_card_clean.png` matched `labels.csv`, 32 backend unit tests + 11 frontend tests passing, ruff/eslint/build clean | Next: push #7, then build Feature #8 (Background jobs) or #9 (Mock registry)
 - 2026-12-29 | Sujith | Set up Python 3.12 `.venv` (`paddlepaddle==3.3.1`, `paddleocr==3.8.0`) and built Feature #6 (Document upload): `storage.py` local backend with traversal guard, `documents` schemas/service/router (`/bids/{id}/documents`, `/documents/{id}`, `/extraction`, authenticated `/file`), pinned `python-multipart==0.0.37`, `Dropzone` UI component + `BidDetailPage` upload/download UI; 26 backend unit tests + 9 frontend tests passing, ruff & eslint & build clean | Next: start Docker Desktop for live DB smoke check, push #6, then build Feature #7 (OCR and extraction) or #9 (Mock registry)
 - 2026-12-23 | Harsh | Built Feature #5 (Tenders and bids): schemas, service, `/tenders` & `/bids` routers with rule versioning + audit entries, `DashboardPage` live tenders/stats, `TenderDetailPage`, `BidDetailPage`, 21 backend unit tests + 6 frontend tests passing, ruff clean | Next: start Docker Desktop for live DB smoke check, push #5, then build Feature #6 (Document upload) or #9 (Mock registry)
 - 2026-12-22 | Harsh | Built Feature #4 (App shell & UI kit): React 18 + Vite + TS strict, `tokens.css` with dark mode toggle, shared UI kit, `AppShell`, typed API client, `LoginPage`, `DashboardPage` (live `/health`), Vitest tests | Next: push #4, then build Feature #9 (Mock registry) or #5 (Tenders and bids)

@@ -248,3 +248,97 @@ def read_document_file(
     suffix = Path(doc.storage_key).suffix.lower()
     media_type = _EXT_TO_MEDIA_TYPE.get(suffix, "application/octet-stream")
     return content, media_type, sanitize_filename(doc.original_name)
+
+
+def run_document_extraction(
+    db: Session,
+    document_id: UUID,
+    *,
+    actor: User,
+    storage: StorageBackend,
+    extractor_fn: object | None = None,
+) -> ExtractionResponse:
+    """Run OCR + field extraction on a stored document and persist the result."""
+    doc = _get_document_or_404(db, document_id)
+    try:
+        data = storage.open(doc.storage_key)
+    except FileNotFoundError as exc:
+        raise AppError(
+            "not_found",
+            "Stored document file not found",
+            status_code=status.HTTP_404_NOT_FOUND,
+        ) from exc
+
+    suffix = Path(doc.storage_key).suffix.lower()
+    doc.status = "extracting"
+    db.flush()
+
+    try:
+        if extractor_fn is None:
+            from worker.extraction.pipeline import extract_document
+
+            result = extract_document(
+                doc.id,
+                data,
+                suffix,
+                hint_doc_type=doc.doc_type,
+            )
+        else:
+            result = extractor_fn(doc.id, data, suffix, hint_doc_type=doc.doc_type)  # type: ignore[operator]
+    except Exception as exc:
+        doc.status = "failed"
+        db.add(
+            AuditLog(
+                actor_id=actor.id,
+                action="document.extraction_failed",
+                entity_type="document",
+                entity_id=doc.id,
+                details={"bid_id": str(doc.bid_id), "error_type": type(exc).__name__},
+            )
+        )
+        db.commit()
+        logger.warning("Document extraction failed: %s", type(exc).__name__)
+        raise AppError(
+            "unprocessable",
+            "Document could not be extracted",
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+        ) from exc
+
+    doc_type: DocType = result["doc_type"] if result["doc_type"] in _ALLOWED_DOC_TYPES else "other"
+    doc.doc_type = doc_type
+    doc.doc_type_confidence = float(result["doc_type_confidence"])
+    doc.status = "extracted"
+
+    extraction = Extraction(
+        document_id=doc.id,
+        fields=result["fields"],
+        method=result["method"],
+        model_version=result["model_version"],
+    )
+    db.add(extraction)
+    db.add(
+        AuditLog(
+            actor_id=actor.id,
+            action="document.extracted",
+            entity_type="document",
+            entity_id=doc.id,
+            details={
+                "bid_id": str(doc.bid_id),
+                "doc_type": doc_type,
+                "field_count": len(result["fields"]),
+                "method": result["method"],
+            },
+        )
+    )
+    db.commit()
+    db.refresh(doc)
+
+    fields = {key: ExtractionField.model_validate(value) for key, value in result["fields"].items()}
+    return ExtractionResponse(
+        document_id=doc.id,
+        doc_type=doc_type,
+        doc_type_confidence=doc.doc_type_confidence,
+        method=result["method"],
+        model_version=result["model_version"],
+        fields=fields,
+    )
