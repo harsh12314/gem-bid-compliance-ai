@@ -23,7 +23,7 @@ Status values: `Open`, `In progress`, `Done`. The A, B, C tags match the feature
 | 6 | Document upload | A | Upload API, storage service, hash duplicate check, document list | 2, 4 | Sujith (2026-12-29) | Done, 2026-12-29 |
 | 7 | OCR and extraction | A | OCR, classifier, field extraction, confidence, fields viewer | 3, 6 | Harsh (2026-12-29) | Done, 2026-12-29 |
 | 8 | Background jobs | A | Celery tasks, retries, idempotency | 6 | | Open |
-| 9 | Mock registry | B | GST, PAN, Udyam lookups with failure modes | 1 | | Open |
+| 9 | Mock registry | B | GST, PAN, Udyam lookups with failure modes | 1 | Sujith (2026-12-29) | Done, 2026-12-29 |
 | 10 | Rule engine and results | B | About 8-10 rules, verdict logic, bid result page | 5, 7, 9 | | Open |
 | 11 | Review queue | C | Reviewer screen, decisions, verdict recompute | 10 | | Open |
 | 12 | Audit log and evidence view | C | Insert-only log, evidence page | 2 | | Open |
