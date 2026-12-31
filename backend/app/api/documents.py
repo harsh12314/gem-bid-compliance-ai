@@ -1,13 +1,15 @@
 from urllib.parse import quote
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, Form, Response, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile, status
+from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
 from app.core.deps import get_current_user, require_roles
 from app.models.entities import User
 from app.schemas.documents import DocType, DocumentSummary, ExtractionResponse
+from app.schemas.verify import ExtractEnqueueResponse
 from app.services import documents as document_service
 from app.services.storage import StorageBackend, get_storage
 
@@ -66,15 +68,30 @@ def get_document(
 
 @router.post(
     "/documents/{document_id}/extract",
-    response_model=ExtractionResponse,
+    response_model=ExtractionResponse | ExtractEnqueueResponse,
 )
 def extract_document_endpoint(
     document_id: UUID,
+    async_job: bool = Query(default=False),
     db: Session = Depends(get_db),  # noqa: B008
     actor: User = Depends(require_roles("officer")),  # noqa: B008
     storage: StorageBackend = Depends(get_storage),  # noqa: B008
-) -> ExtractionResponse:
-    """Run OCR and field extraction on an uploaded document (officer or admin)."""
+) -> ExtractionResponse | JSONResponse:
+    """Run OCR and field extraction (sync by default; enqueue Celery task if async_job=true)."""
+    if async_job:
+        document_service.get_document(db, document_id)
+        from worker.tasks import extract_document_task
+
+        async_result = extract_document_task.delay(str(document_id), actor_id=str(actor.id))
+        payload = ExtractEnqueueResponse(
+            task_id=str(async_result.id),
+            document_id=document_id,
+            status="queued",
+        )
+        return JSONResponse(
+            status_code=status.HTTP_202_ACCEPTED,
+            content=payload.model_dump(mode="json"),
+        )
     return document_service.run_document_extraction(db, document_id, actor=actor, storage=storage)
 
 

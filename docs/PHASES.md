@@ -21,7 +21,7 @@ Rule: after every task the system still runs end to end. Freeze features on **da
 - [x] Tenders and bids [#5]
 - [x] Document upload [#6]
 - [x] OCR and extraction [#7]
-- [ ] Background jobs [#8]
+- [x] Background jobs [#8]
 - [x] Mock registry [#9]
 - [ ] **Checkpoint day 14:** real extraction output feeds the rule engine
 
