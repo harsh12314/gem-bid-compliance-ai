@@ -23,10 +23,10 @@ Rule: after every task the system still runs end to end. Freeze features on **da
 - [x] OCR and extraction [#7]
 - [x] Background jobs [#8]
 - [x] Mock registry [#9]
-- [ ] **Checkpoint day 14:** real extraction output feeds the rule engine
+- [x] **Checkpoint day 14:** real extraction output feeds the rule engine
 
 ## Phase 3: Decisions and review (days 15-21)
-- [ ] Rule engine and results [#10]
+- [x] Rule engine and results [#10]
 - [ ] Review queue [#11]
 - [ ] Audit log and evidence view [#12]
 - [ ] PDF report [#13]

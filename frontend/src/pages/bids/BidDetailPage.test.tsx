@@ -158,8 +158,103 @@ describe("BidDetailPage document upload", () => {
 
     renderBidPage();
 
-    await screen.findByText("gst.png");
+    expect(await screen.findByText("gst.png")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Upload document" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Run verification" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Download" })).toBeInTheDocument();
+  });
+
+  it("displays compliance checks, simulated label, and expands evidence trail", async () => {
+    window.localStorage.setItem("bidcheck-token", "fake-jwt");
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.endsWith("/auth/me")) {
+        return new Response(
+          JSON.stringify({
+            id: "u1",
+            email: "officer@example.com",
+            role: "officer",
+            created_at: "2026-12-23T00:00:00Z",
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      if (url.endsWith("/bids/b1/checks")) {
+        return new Response(
+          JSON.stringify([
+            {
+              check_id: "c1",
+              run_id: "r1",
+              bid_id: "b1",
+              rule_id: "R-GST-LOOKUP",
+              rule_version: 1,
+              severity: "mandatory",
+              result: "pass",
+              resolved_result: null,
+              reason: "GSTIN status is active. Simulated registry response.",
+              evidence: [
+                {
+                  source: "document",
+                  document_id: "d1",
+                  field: "gstin",
+                  page: 1,
+                  value: "36ABCDE1234F1Z5",
+                  confidence: 0.96,
+                },
+                { source: "registry_simulated", field: "status", value: "active" },
+                { source: "tender_clause", clause_ref: "ITB 4.2(a)" },
+              ],
+            },
+          ]),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      if (url.endsWith("/checks/c1/explanation")) {
+        return new Response(
+          JSON.stringify({
+            check_id: "c1",
+            rule_id: "R-GST-LOOKUP",
+            rule_version: 1,
+            severity: "mandatory",
+            result: "pass",
+            resolved_result: null,
+            reason: "GSTIN status is active. Simulated registry response.",
+            evidence: [
+              {
+                source: "document",
+                document_id: "d1",
+                field: "gstin",
+                page: 1,
+                value: "36ABCDE1234F1Z5",
+                confidence: 0.96,
+              },
+              { source: "registry_simulated", field: "status", value: "active" },
+              { source: "tender_clause", clause_ref: "ITB 4.2(a)" },
+            ],
+            clause_ref: "ITB 4.2(a)",
+            clause_text: "Bidder must provide an active GST registration certificate.",
+            simulated_registry_used: true,
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      return mockBidResponse();
+    });
+
+    renderBidPage();
+
+    expect(await screen.findByText("R-GST-LOOKUP")).toBeInTheDocument();
+    expect(screen.getByText("Simulated registry")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "View" }));
+
+    expect(
+      await screen.findByText(/Bidder must provide an active GST registration certificate\./),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/not official government verification/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "View document" })).toHaveAttribute(
+      "href",
+      "/documents/d1",
+    );
   });
 });

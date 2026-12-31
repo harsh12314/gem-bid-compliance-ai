@@ -8,26 +8,34 @@ failure handling deterministically without a live Redis broker.
 from __future__ import annotations
 
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.db import get_session_factory
 from app.core.logging import get_logger
 from app.models.entities import (
     AuditLog,
     Bid,
+    Check,
     Document,
     Extraction,
+    Tender,
+    TenderRuleVersion,
     User,
     VerificationRun,
 )
 from app.services.documents import run_document_extraction
 from app.services.storage import StorageBackend, get_storage
 from worker.celery_app import celery_app
+from worker.rules.engine import run_rule_engine
+from worker.rules.registry_client import HttpRegistryClient
+from worker.rules.types import ExtractedDocument, ExtractedField, RegistryClient
+from worker.rules.verdict import aggregate_verdict
 
 logger = get_logger(__name__)
 
@@ -85,6 +93,44 @@ def execute_document_extraction(
     }
 
 
+def _build_extracted_documents(db: Session, docs: list[Document]) -> dict[str, ExtractedDocument]:
+    """Map doc_type -> ExtractedDocument using each document's latest extraction."""
+    result: dict[str, ExtractedDocument] = {}
+    for doc in docs:
+        if not doc.doc_type:
+            continue
+        extraction = db.scalar(
+            select(Extraction)
+            .where(Extraction.document_id == doc.id)
+            .order_by(desc(Extraction.created_at), desc(Extraction.id))
+            .limit(1)
+        )
+        if extraction is None:
+            continue
+        parsed_fields: dict[str, ExtractedField] = {}
+        for name, raw in (extraction.fields or {}).items():
+            if not isinstance(raw, dict):
+                continue
+            raw_bbox = raw.get("bbox")
+            bbox_tuple: tuple[float, float, float, float] | None = None
+            if isinstance(raw_bbox, list) and len(raw_bbox) == 4:
+                bbox_tuple = tuple(float(v) for v in raw_bbox)  # type: ignore[assignment]
+            parsed_fields[str(name)] = ExtractedField(
+                value=str(raw["value"]) if raw.get("value") is not None else None,
+                confidence=float(raw.get("confidence", 0.0)),
+                page=int(raw.get("page", 1)),
+                format_valid=raw.get("format_valid"),
+                bbox=bbox_tuple,
+            )
+        result[doc.doc_type] = ExtractedDocument(
+            document_id=str(doc.id),
+            doc_type=doc.doc_type,
+            doc_type_confidence=float(doc.doc_type_confidence or 0.0),
+            fields=parsed_fields,
+        )
+    return result
+
+
 def execute_bid_verification(
     db: Session,
     run_id: UUID,
@@ -92,12 +138,13 @@ def execute_bid_verification(
     actor_id: UUID | None = None,
     storage: StorageBackend | None = None,
     extractor_fn: Callable[..., dict[str, Any]] | None = None,
+    registry_client: RegistryClient | None = None,
 ) -> dict[str, Any]:
-    """Idempotently execute a verification run for a bid.
+    """Idempotently execute extraction, deterministic rule checks, and verdict aggregation.
 
     - Skips immediately if the run is already `done`.
     - Skips already-extracted documents so retried runs do not duplicate work.
-    - Leaves rule evaluation ready for Feature #10 (rule engine plugs in here).
+    - Inserts one `checks` row per rule for `(run_id, rule_id)`, skipping existing rows.
     """
     run = db.get(VerificationRun, run_id)
     if run is None:
@@ -153,10 +200,66 @@ def execute_bid_verification(
                     type(exc).__name__,
                 )
 
+        # Load the exact tender rule version recorded on this run.
+        settings = get_settings()
+        tender = db.get(Tender, bid.tender_id)
+        bid_deadline = tender.deadline if tender is not None else date.today()
+        rule_version_row = db.scalar(
+            select(TenderRuleVersion).where(
+                TenderRuleVersion.tender_id == bid.tender_id,
+                TenderRuleVersion.version == run.rule_version,
+            )
+        )
+        rules_list: list[dict[str, Any]] = (
+            list(rule_version_row.rules) if rule_version_row is not None else []
+        )
+
+        extracted_docs = _build_extracted_documents(db, docs)
+        client = (
+            registry_client
+            if registry_client is not None
+            else HttpRegistryClient(
+                settings.mock_gov_url,
+                timeout_seconds=settings.mock_gov_timeout_seconds,
+            )
+        )
+
+        evaluations, _ = run_rule_engine(
+            rules_list,
+            extracted_docs,
+            bid_deadline=bid_deadline,
+            rule_version=run.rule_version,
+            conf_threshold=settings.conf_threshold,
+            registry_client=client,
+        )
+
+        existing_checks = list(db.scalars(select(Check).where(Check.run_id == run.id)))
+        existing_rule_ids = {c.rule_id for c in existing_checks}
+        persisted_checks: list[Any] = list(existing_checks)
+
+        for evaluation in evaluations:
+            if evaluation.rule_id in existing_rule_ids:
+                continue
+            row = Check(
+                run_id=run.id,
+                bid_id=bid.id,
+                rule_id=evaluation.rule_id,
+                rule_version=evaluation.rule_version,
+                severity=evaluation.severity,
+                result=evaluation.result,
+                reason=evaluation.reason,
+                evidence=evaluation.evidence,
+            )
+            db.add(row)
+            persisted_checks.append(row)
+            existing_rule_ids.add(evaluation.rule_id)
+
+        verdict = aggregate_verdict(persisted_checks) if persisted_checks else "pending_review"
+
         run.status = "done"
         run.finished_at = datetime.now(UTC)
-        # Rule engine verdict aggregation plugs in here in Feature #10.
-        bid.status = "pending_review"
+        bid.status = verdict
+        bid.updated_at = datetime.now(UTC)
         db.add(
             AuditLog(
                 actor_id=actor_id,
@@ -165,6 +268,9 @@ def execute_bid_verification(
                 entity_id=run.id,
                 details={
                     "bid_id": str(bid.id),
+                    "rule_version": run.rule_version,
+                    "verdict": verdict,
+                    "check_count": len(persisted_checks),
                     "processed_docs": processed,
                     "skipped_docs": skipped,
                     "failed_docs": failed_docs,
@@ -176,6 +282,8 @@ def execute_bid_verification(
             "run_id": str(run.id),
             "status": "done",
             "skipped": False,
+            "verdict": verdict,
+            "check_count": len(persisted_checks),
             "processed_docs": processed,
             "skipped_docs": skipped,
             "failed_docs": failed_docs,

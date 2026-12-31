@@ -151,6 +151,54 @@ export interface ExtractionResponse {
   fields: Record<string, ExtractionField>;
 }
 
+export type EvidenceSource = "document" | "registry_simulated" | "tender_clause";
+
+export interface EvidenceItem {
+  source: EvidenceSource;
+  document_id?: string;
+  field?: string;
+  page?: number;
+  value?: string;
+  confidence?: number;
+  clause_ref?: string;
+}
+
+export interface CheckResultResponse {
+  check_id: string;
+  run_id: string;
+  bid_id: string;
+  rule_id: string;
+  rule_version: number;
+  severity: RuleSeverity;
+  result: "pass" | "fail" | "needs_review" | "skipped";
+  resolved_result: "pass" | "fail" | null;
+  reason: string;
+  evidence: EvidenceItem[];
+}
+
+export interface CheckExplanationResponse {
+  check_id: string;
+  rule_id: string;
+  rule_version: number;
+  severity: RuleSeverity;
+  result: "pass" | "fail" | "needs_review" | "skipped";
+  resolved_result: "pass" | "fail" | null;
+  reason: string;
+  evidence: EvidenceItem[];
+  clause_ref: string | null;
+  clause_text: string | null;
+  simulated_registry_used: boolean;
+}
+
+export interface VerificationRunResponse {
+  id: string;
+  bid_id: string;
+  rule_version: number;
+  status: "queued" | "running" | "done" | "failed";
+  started_at: string | null;
+  finished_at: string | null;
+}
+
 const API_BASE = "/api/v1";
 
 async function request<T>(
@@ -257,6 +305,23 @@ export const apiClient = {
       { method: "POST" },
       token,
     );
+  },
+  verifyBid(token: string, bidId: string): Promise<{ run_id: string }> {
+    return request<{ run_id: string }>(`/bids/${bidId}/verify`, { method: "POST" }, token);
+  },
+  getVerificationRun(
+    token: string,
+    bidId: string,
+    runId: string,
+  ): Promise<VerificationRunResponse> {
+    return request<VerificationRunResponse>(`/bids/${bidId}/runs/${runId}`, {}, token);
+  },
+  listBidChecks(token: string, bidId: string, runId?: string): Promise<CheckResultResponse[]> {
+    const query = runId ? `?run_id=${encodeURIComponent(runId)}` : "";
+    return request<CheckResultResponse[]>(`/bids/${bidId}/checks${query}`, {}, token);
+  },
+  getCheckExplanation(token: string, checkId: string): Promise<CheckExplanationResponse> {
+    return request<CheckExplanationResponse>(`/checks/${checkId}/explanation`, {}, token);
   },
   async fetchDocumentFile(token: string, documentId: string): Promise<Blob> {
     const res = await fetch(`${API_BASE}/documents/${documentId}/file`, {

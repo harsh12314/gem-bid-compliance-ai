@@ -1,10 +1,12 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   apiClient,
   ApiError,
   type BidDetail,
   type BidDocumentSummary,
+  type CheckExplanationResponse,
+  type CheckResultResponse,
   type DocType,
 } from "../../api/client";
 import { AppShell } from "../../components/ui/AppShell";
@@ -23,6 +25,9 @@ const DOC_TYPE_OPTIONS: { value: DocType | ""; label: string }[] = [
   { value: "other", label: "Other" },
 ];
 
+const POLL_INTERVAL_MS = 1500;
+const MAX_POLL_ATTEMPTS = 40;
+
 function bidStatusToChip(status: BidDetail["status"]): CheckStatus {
   if (status === "compliant") return "pass";
   if (status === "non_compliant") return "fail";
@@ -37,8 +42,10 @@ function docStatusLabel(status: string): string {
 export function BidDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { token, user } = useAuth();
+  const mountedRef = useRef(true);
 
   const [bid, setBid] = useState<BidDetail | null>(null);
+  const [checks, setChecks] = useState<CheckResultResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -50,7 +57,23 @@ export function BidDetailPage() {
   const [openingDocId, setOpeningDocId] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
 
-  const canUpload = user?.role === "officer" || user?.role === "admin";
+  const [verifying, setVerifying] = useState(false);
+  const [verifyMessage, setVerifyMessage] = useState<string | null>(null);
+  const [verifyError, setVerifyError] = useState<string | null>(null);
+
+  const [openCheckId, setOpenCheckId] = useState<string | null>(null);
+  const [explanations, setExplanations] = useState<Record<string, CheckExplanationResponse>>({});
+  const [loadingExplanationId, setLoadingExplanationId] = useState<string | null>(null);
+  const [explanationError, setExplanationError] = useState<string | null>(null);
+
+  const canAct = user?.role === "officer" || user?.role === "admin";
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!token || !id) return;
@@ -59,9 +82,19 @@ export function BidDetailPage() {
     setError(null);
     apiClient
       .getBid(token, id)
-      .then((res) => {
-        if (!cancelled) {
-          setBid(res);
+      .then(async (res) => {
+        if (cancelled) return;
+        setBid(res);
+        try {
+          const checkList = await apiClient.listBidChecks(token, id);
+          if (!cancelled) {
+            setChecks(Array.isArray(checkList) ? checkList : []);
+          }
+        } catch {
+          // Fall back to empty checks list if endpoint returns no checks yet.
+          if (!cancelled) {
+            setChecks([]);
+          }
         }
       })
       .catch((err) => {
@@ -137,6 +170,84 @@ export function BidDetailPage() {
     }
   }
 
+  async function handleRunVerification() {
+    if (!token || !id) return;
+    setVerifying(true);
+    setVerifyError(null);
+    setVerifyMessage("Queueing verification run...");
+
+    try {
+      const { run_id } = await apiClient.verifyBid(token, id);
+      if (!mountedRef.current) return;
+      setVerifyMessage("Verification run queued. Processing documents and rules...");
+
+      let finished = false;
+      for (let attempt = 0; attempt < MAX_POLL_ATTEMPTS; attempt += 1) {
+        await new Promise((resolve) => window.setTimeout(resolve, POLL_INTERVAL_MS));
+        if (!mountedRef.current) return;
+        const run = await apiClient.getVerificationRun(token, id, run_id);
+        if (run.status === "done") {
+          finished = true;
+          break;
+        }
+        if (run.status === "failed") {
+          throw new Error("Verification run failed. Check worker logs and try again.");
+        }
+        setVerifyMessage(`Verification status: ${run.status}...`);
+      }
+
+      if (!finished) {
+        setVerifyMessage(
+          "Verification is still running in the background. Refresh shortly for results.",
+        );
+        return;
+      }
+
+      const [updatedBid, updatedChecks] = await Promise.all([
+        apiClient.getBid(token, id),
+        apiClient.listBidChecks(token, id, run_id),
+      ]);
+      if (!mountedRef.current) return;
+      setBid(updatedBid);
+      setChecks(updatedChecks);
+      setExplanations({});
+      setOpenCheckId(null);
+      setVerifyMessage("Verification completed.");
+    } catch (err) {
+      if (!mountedRef.current) return;
+      setVerifyMessage(null);
+      setVerifyError(
+        err instanceof ApiError || err instanceof Error
+          ? err.message
+          : "Unable to run verification.",
+      );
+    } finally {
+      if (mountedRef.current) {
+        setVerifying(false);
+      }
+    }
+  }
+
+  async function handleToggleExplanation(checkId: string) {
+    if (openCheckId === checkId) {
+      setOpenCheckId(null);
+      return;
+    }
+    setOpenCheckId(checkId);
+    setExplanationError(null);
+    if (!token || explanations[checkId]) return;
+
+    setLoadingExplanationId(checkId);
+    try {
+      const detail = await apiClient.getCheckExplanation(token, checkId);
+      setExplanations((prev) => ({ ...prev, [checkId]: detail }));
+    } catch (err) {
+      setExplanationError(err instanceof ApiError ? err.message : "Unable to load evidence.");
+    } finally {
+      setLoadingExplanationId(null);
+    }
+  }
+
   return (
     <AppShell>
       <div className="breadcrumb">
@@ -165,17 +276,34 @@ export function BidDetailPage() {
                 <div>
                   <h1 className="page-title">{bid.bidder_name}</h1>
                   <p className="muted-text" style={{ margin: 0 }}>
-                    Bid status: {bid.status.replace("_", " ")}
+                    Verdict: {bid.status.replace("_", " ")}
                   </p>
                 </div>
-                <StatusChip status={bidStatusToChip(bid.status)} />
+                <div className="doc-actions">
+                  <StatusChip status={bidStatusToChip(bid.status)} />
+                  {canAct ? (
+                    <Button disabled={verifying} onClick={handleRunVerification}>
+                      {verifying ? "Verifying..." : "Run verification"}
+                    </Button>
+                  ) : null}
+                </div>
               </div>
+              {verifyError ? (
+                <div className="form-error" role="alert" aria-live="assertive">
+                  {verifyError}
+                </div>
+              ) : null}
+              {verifyMessage ? (
+                <div className="form-success" role="status" aria-live="polite">
+                  {verifyMessage}
+                </div>
+              ) : null}
             </Card>
           </div>
 
           <div className="page-section">
             <Card title="Documents">
-              {canUpload ? (
+              {canAct ? (
                 <form className="upload-panel" onSubmit={handleUpload} noValidate>
                   {uploadError ? (
                     <div className="form-error" role="alert" aria-live="assertive">
@@ -228,7 +356,7 @@ export function BidDetailPage() {
               {bid.documents.length === 0 ? (
                 <EmptyState
                   message={
-                    canUpload
+                    canAct
                       ? "No documents uploaded yet. Upload a PDF, PNG, or JPG above."
                       : "No documents uploaded for this bid yet."
                   }
@@ -278,7 +406,17 @@ export function BidDetailPage() {
 
           <div className="page-section">
             <Card title="Compliance checks">
-              {bid.checks.length === 0 ? (
+              {verifying ? (
+                <div className="extract-progress" role="status" aria-live="polite">
+                  <span className="extract-spinner" aria-hidden="true" />
+                  <div>
+                    <div style={{ fontWeight: 600 }}>Evaluating compliance rules...</div>
+                    <div className="muted-text">
+                      Extracting any unextracted documents and running deterministic rule checks.
+                    </div>
+                  </div>
+                </div>
+              ) : checks.length === 0 ? (
                 <EmptyState message="Verification has not been run for this bid yet." />
               ) : (
                 <div className="table-wrap">
@@ -288,20 +426,113 @@ export function BidDetailPage() {
                         <th scope="col">Rule</th>
                         <th scope="col">Result</th>
                         <th scope="col">Reason</th>
+                        <th scope="col">Evidence</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {bid.checks.map((c) => (
-                        <tr key={c.id}>
-                          <td>
-                            {c.rule_id} (v{c.rule_version})
-                          </td>
-                          <td>
-                            <StatusChip status={c.resolved_result ?? c.result} />
-                          </td>
-                          <td>{c.reason}</td>
-                        </tr>
-                      ))}
+                      {checks.map((c) => {
+                        const usesSimulated = c.evidence.some(
+                          (item) => item.source === "registry_simulated",
+                        );
+                        const isOpen = openCheckId === c.check_id;
+                        const detail = explanations[c.check_id];
+                        return (
+                          <Fragment key={c.check_id}>
+                            <tr>
+                              <td>
+                                <div style={{ fontWeight: 600 }}>{c.rule_id}</div>
+                                <div className="muted-text">
+                                  v{c.rule_version} &middot; {c.severity}
+                                </div>
+                              </td>
+                              <td>
+                                <StatusChip status={c.resolved_result ?? c.result} />
+                              </td>
+                              <td>
+                                <span>{c.reason}</span>
+                                {usesSimulated ? (
+                                  <span className="simulated-badge">Simulated registry</span>
+                                ) : null}
+                              </td>
+                              <td>
+                                <Button
+                                  variant="secondary"
+                                  size="sm"
+                                  onClick={() => handleToggleExplanation(c.check_id)}
+                                >
+                                  {isOpen ? "Hide" : "View"}
+                                </Button>
+                              </td>
+                            </tr>
+                            {isOpen ? (
+                              <tr key={`${c.check_id}-detail`}>
+                                <td colSpan={4}>
+                                  <div className="evidence-panel">
+                                    {loadingExplanationId === c.check_id ? (
+                                      <p className="muted-text" style={{ margin: 0 }}>
+                                        Loading evidence trail...
+                                      </p>
+                                    ) : null}
+                                    {explanationError ? (
+                                      <div className="form-error" role="alert">
+                                        {explanationError}
+                                      </div>
+                                    ) : null}
+                                    {detail ? (
+                                      <>
+                                        {detail.clause_ref ? (
+                                          <p style={{ margin: "0 0 var(--space-2)" }}>
+                                            <strong>Clause {detail.clause_ref}:</strong>{" "}
+                                            {detail.clause_text ?? "Clause text not recorded."}
+                                          </p>
+                                        ) : null}
+                                        {detail.simulated_registry_used ? (
+                                          <p className="muted-text" style={{ margin: "0 0 var(--space-2)" }}>
+                                            Includes simulated registry response (not official
+                                            government verification).
+                                          </p>
+                                        ) : null}
+                                        <strong>Evidence trail</strong>
+                                        <ul className="evidence-list">
+                                          {detail.evidence.map((item, idx) => (
+                                            <li key={idx}>
+                                              {item.source === "document" ? (
+                                                <>
+                                                  Document field <strong>{item.field}</strong> (page{" "}
+                                                  {item.page ?? 1})
+                                                  {item.value ? `: ${item.value}` : ""}
+                                                  {item.confidence !== undefined
+                                                    ? ` — ${Math.round(item.confidence * 100)}% confidence`
+                                                    : ""}{" "}
+                                                  {item.document_id ? (
+                                                    <Link to={`/documents/${item.document_id}`}>
+                                                      View document
+                                                    </Link>
+                                                  ) : null}
+                                                </>
+                                              ) : item.source === "registry_simulated" ? (
+                                                <>
+                                                  Simulated registry ({item.field ?? "lookup"}):{" "}
+                                                  <strong>{item.value ?? "checked"}</strong>
+                                                </>
+                                              ) : (
+                                                <>
+                                                  Tender clause{" "}
+                                                  <strong>{item.clause_ref ?? "—"}</strong>
+                                                </>
+                                              )}
+                                            </li>
+                                          ))}
+                                        </ul>
+                                      </>
+                                    ) : null}
+                                  </div>
+                                </td>
+                              </tr>
+                            ) : null}
+                          </Fragment>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>

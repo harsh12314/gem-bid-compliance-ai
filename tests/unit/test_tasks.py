@@ -85,7 +85,9 @@ class _FakeDb:
             return self._scalar_result
         return self._scalar_result
 
-    def scalars(self, _stmt: object) -> list[object]:
+    def scalars(self, stmt: object) -> list[object]:
+        if "FROM checks" in str(stmt):
+            return []
         if self._scalars_result is not None:
             return list(self._scalars_result)
         return list(self.docs.values())
