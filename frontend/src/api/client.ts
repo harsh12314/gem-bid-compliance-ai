@@ -104,6 +104,87 @@ export interface BidDocumentSummary {
   created_at: string;
 }
 
+export interface DocumentResponse {
+  id: string;
+  bid_id: string;
+  doc_type: DocType | null;
+  doc_type_confidence: number | null;
+  original_name: string;
+  sha256: string;
+  status: "uploaded" | "extracting" | "extracted" | "failed";
+  created_at: string;
+}
+
+export interface ExtractionField {
+  value: string | null;
+  confidence: number;
+  format_valid: boolean | null;
+  page: number;
+  bbox?: [number, number, number, number] | null;
+}
+
+export interface ExtractionResponse {
+  document_id: string;
+  doc_type: DocType;
+  doc_type_confidence: number;
+  method: string;
+  model_version: string;
+  fields: Record<string, ExtractionField>;
+}
+
+export type RunStatus = "queued" | "running" | "done" | "failed";
+
+export interface VerifyEnqueueResponse {
+  run_id: string;
+  status: RunStatus;
+}
+
+export interface VerificationRunResponse {
+  id: string;
+  bid_id: string;
+  rule_version: number;
+  status: RunStatus;
+  started_at: string | null;
+  finished_at: string | null;
+}
+
+export interface EvidenceItem {
+  source: "document" | "registry_simulated" | "tender_clause";
+  document_id?: string | null;
+  field?: string | null;
+  page?: number | null;
+  value?: string | null;
+  confidence?: number | null;
+  clause_ref?: string | null;
+}
+
+export interface CheckResultResponse {
+  check_id: string;
+  run_id: string;
+  bid_id: string;
+  rule_id: string;
+  rule_version: number;
+  severity: RuleSeverity;
+  result: "pass" | "fail" | "needs_review" | "skipped";
+  resolved_result: "pass" | "fail" | null;
+  reason: string;
+  evidence: EvidenceItem[];
+}
+
+export interface CheckExplanationResponse {
+  check_id: string;
+  bid_id: string;
+  rule_id: string;
+  rule_version: number;
+  severity: RuleSeverity;
+  result: "pass" | "fail" | "needs_review" | "skipped";
+  resolved_result: "pass" | "fail" | null;
+  reason: string;
+  evidence: EvidenceItem[];
+  clause_ref: string | null;
+  clause_text: string | null;
+}
+
 export interface BidCheckSummary {
   id: string;
   rule_id: string;
@@ -129,7 +210,8 @@ async function request<T>(
   token?: string | null,
 ): Promise<T> {
   const headers = new Headers(options.headers);
-  if (options.body && !headers.has("Content-Type")) {
+  const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
+  if (options.body && !isFormData && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
   if (token) {
@@ -193,5 +275,68 @@ export const apiClient = {
   },
   getBid(token: string, bidId: string): Promise<BidDetail> {
     return request<BidDetail>(`/bids/${bidId}`, {}, token);
+  },
+  listBidDocuments(token: string, bidId: string): Promise<DocumentResponse[]> {
+    return request<DocumentResponse[]>(`/bids/${bidId}/documents`, {}, token);
+  },
+  uploadDocument(
+    token: string,
+    bidId: string,
+    file: File,
+    docType?: DocType,
+  ): Promise<DocumentResponse> {
+    const formData = new FormData();
+    formData.append("file", file);
+    if (docType) {
+      formData.append("doc_type", docType);
+    }
+    return request<DocumentResponse>(
+      `/bids/${bidId}/documents`,
+      { method: "POST", body: formData },
+      token,
+    );
+  },
+  getDocumentExtraction(token: string, documentId: string): Promise<ExtractionResponse> {
+    return request<ExtractionResponse>(`/documents/${documentId}/extraction`, {}, token);
+  },
+  extractDocument(token: string, documentId: string): Promise<ExtractionResponse> {
+    return request<ExtractionResponse>(
+      `/documents/${documentId}/extract`,
+      { method: "POST" },
+      token,
+    );
+  },
+  verifyBid(token: string, bidId: string): Promise<VerifyEnqueueResponse> {
+    return request<VerifyEnqueueResponse>(`/bids/${bidId}/verify`, { method: "POST" }, token);
+  },
+  getVerificationRun(
+    token: string,
+    bidId: string,
+    runId: string,
+  ): Promise<VerificationRunResponse> {
+    return request<VerificationRunResponse>(`/bids/${bidId}/runs/${runId}`, {}, token);
+  },
+  listBidChecks(token: string, bidId: string, runId?: string): Promise<CheckResultResponse[]> {
+    const query = runId ? `?run_id=${encodeURIComponent(runId)}` : "";
+    return request<CheckResultResponse[]>(`/bids/${bidId}/checks${query}`, {}, token);
+  },
+  getCheckExplanation(token: string, checkId: string): Promise<CheckExplanationResponse> {
+    return request<CheckExplanationResponse>(`/checks/${checkId}/explanation`, {}, token);
+  },
+  async getDocumentBlob(token: string, documentId: string): Promise<Blob> {
+    const res = await fetch(`${API_BASE}/documents/${documentId}/file`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) {
+      const text = await res.text();
+      const errBody = text ? (JSON.parse(text) as Partial<ApiErrorBody>) : null;
+      throw new ApiError(
+        res.status,
+        errBody?.error?.code ?? "internal_error",
+        errBody?.error?.message ?? "Unable to load document file",
+        errBody?.error?.details ?? {},
+      );
+    }
+    return res.blob();
   },
 };

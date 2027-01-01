@@ -20,11 +20,11 @@ Status values: `Open`, `In progress`, `Done`. The A, B, C tags match the feature
 | 3 | Synthetic dataset | A | Document generator, `labels.csv`, quality variants | none | Harsh (2026-12-22) | Done, 2026-12-22 |
 | 4 | App shell and UI kit | C | React shell, `tokens.css`, shared components, login page | 1 | Harsh (2026-12-22) | Done, 2026-12-22 |
 | 5 | Tenders and bids | B | Tender and bid API, versioned rules, pages | 2, 4 | Harsh (2026-12-23) | Done, 2026-12-23 |
-| 6 | Document upload | A | Upload API, storage service, hash duplicate check, document list | 2, 4 | | Open |
-| 7 | OCR and extraction | A | OCR, classifier, field extraction, confidence, fields viewer | 3, 6 | | Open |
-| 8 | Background jobs | A | Celery tasks, retries, idempotency | 6 | | Open |
-| 9 | Mock registry | B | GST, PAN, Udyam lookups with failure modes | 1 | | Open |
-| 10 | Rule engine and results | B | About 8-10 rules, verdict logic, bid result page | 5, 7, 9 | | Open |
+| 6 | Document upload | A | Upload API, storage service, hash duplicate check, document list | 2, 4 | Amrutha (2026-12-25) | Done, 2026-12-25 |
+| 7 | OCR and extraction | A | OCR, classifier, field extraction, confidence, fields viewer | 3, 6 | Amrutha (2026-12-25) | Done, 2026-12-25 |
+| 8 | Background jobs | A | Celery tasks, retries, idempotency | 6 | Amrutha (2026-12-30) | Done, 2026-12-30 |
+| 9 | Mock registry | B | GST, PAN, Udyam lookups with failure modes | 1 | Amrutha (2026-12-30) | Done, 2026-12-30 |
+| 10 | Rule engine and results | B | About 8-10 rules, verdict logic, bid result page | 5, 7, 9 | Amrutha (2026-12-30) | Done, 2026-12-30 |
 | 11 | Review queue | C | Reviewer screen, decisions, verdict recompute | 10 | | Open |
 | 12 | Audit log and evidence view | C | Insert-only log, evidence page | 2 | | Open |
 | 13 | PDF report | C | Report generator and download | 10 | | Open |

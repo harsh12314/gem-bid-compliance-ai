@@ -6,7 +6,7 @@ Rule: after every task the system still runs end to end. Freeze features on **da
 ## Phase 0: Setup (day 1)
 - [ ] Everyone: Git, Python 3.12 (`.venv`), Node LTS, Docker Desktop, VS Code and Antigravity installed, repo cloned, `docker compose up` works
 - [x] Foundation [#1]: compose stack, FastAPI skeleton, `/health` connected to Postgres on port 5433
-- [ ] OCR smoke test: PaddleOCR installed and one scan read (time-box half a day, else Tesseract)
+- [x] OCR smoke test: PaddleOCR installed and one scan read (time-box half a day, else Tesseract)
 - [ ] Everyone: Git configured, first pull and push tested (see GIT_WORKFLOW.md)
 
 ## Phase 1: Foundation and walking skeleton (days 2-7)
@@ -19,14 +19,14 @@ Rule: after every task the system still runs end to end. Freeze features on **da
 
 ## Phase 2: Core pipeline (days 8-14)
 - [x] Tenders and bids [#5]
-- [ ] Document upload [#6]
-- [ ] OCR and extraction [#7]
-- [ ] Background jobs [#8]
-- [ ] Mock registry [#9]
+- [x] Document upload [#6]
+- [x] OCR and extraction [#7]
+- [x] Background jobs [#8]
+- [x] Mock registry [#9]
 - [ ] **Checkpoint day 14:** real extraction output feeds the rule engine
 
 ## Phase 3: Decisions and review (days 15-21)
-- [ ] Rule engine and results [#10]
+- [x] Rule engine and results [#10]
 - [ ] Review queue [#11]
 - [ ] Audit log and evidence view [#12]
 - [ ] PDF report [#13]

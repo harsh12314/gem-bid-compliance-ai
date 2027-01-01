@@ -59,17 +59,18 @@ Rule object:
 ## Documents
 | Method | Path | Role | Notes |
 |---|---|---|---|
-| POST | `/bids/{id}/documents` | officer | `multipart/form-data`: `file`, optional `doc_type`. PDF, PNG, JPG, max 10 MB. `409` on duplicate hash |
+| POST | `/bids/{id}/documents` | officer | `multipart/form-data`: `file`, optional `doc_type`. PDF, PNG, JPG, max 10 MB. Returns `201`, or `409` on duplicate hash |
 | GET | `/bids/{id}/documents` | any | List with status and detected type |
 | GET | `/documents/{id}` | any | Metadata |
 | GET | `/documents/{id}/extraction` | any | Matches `docs/contracts/extraction.schema.json` |
+| POST | `/documents/{id}/extract` | officer | Runs OCR + extraction synchronously (temp trigger until Feature #8 Celery). Returns `ExtractionResponse` |
 | GET | `/documents/{id}/file` | officer, reviewer, admin | Authenticated file stream, never a public URL |
 
 ## Verification
 | Method | Path | Role | Notes |
 |---|---|---|---|
-| POST | `/bids/{id}/verify` | officer | Enqueues a run. `202 {"run_id": "..."}`. `409` if a run is in progress |
-| GET | `/bids/{id}/runs/{run_id}` | any | `{status: queued|running|done|failed}` |
+| POST | `/bids/{id}/verify` | officer | Enqueues a run (`verification_runs`). `202 {"run_id": "...", "status": "queued"}`. `409` if a run is in progress. `503` if Redis queue is unavailable |
+| GET | `/bids/{id}/runs/{run_id}` | any | `{id, bid_id, rule_version, status: queued|running|done|failed, started_at, finished_at}` |
 | GET | `/bids/{id}/checks?run_id=` | any | Each item matches `docs/contracts/check_result.schema.json` |
 | GET | `/checks/{id}/explanation` | any | Reason, evidence and the matching tender clause |
 
@@ -89,6 +90,7 @@ Rule object:
 Every response includes `"simulated": true`.
 | Method | Path | Notes |
 |---|---|---|
+| GET | `/health` | Health check (`{"status":"ok","simulated":true,"counts":{...}}`) |
 | GET | `/gst/{gstin}` | `{gstin, legal_name, status: active|cancelled, simulated: true}` |
 | GET | `/pan/{pan}` | `{pan, name, valid, simulated: true}` |
 | GET | `/udyam/{id}` | `{udyam, enterprise_name, category, simulated: true}` |
